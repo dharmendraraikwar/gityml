@@ -1,0 +1,21 @@
+name: Deploy to main branch
+run-name: Deploy to main branch by @${{ github.actor }}
+on: 
+  push :
+      branches: 
+         - main
+
+jobs:
+  deploy-main:
+      runs-on: ubuntu-latest
+
+      steps:
+      
+        - name: checkout repo from main
+          uses: actions/checkout@v4
+          
+        - name: pehla step to main
+          run: echo "pehla step chala"
+
+        - name: dusra step to main
+          run: echo "dusra step chala"
