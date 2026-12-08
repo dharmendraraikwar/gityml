@@ -51,6 +51,23 @@ jobs:
         - name: checkout repo from stage
           uses: actions/checkout@v4
 
+        - name: Debug SSH and deploy to stage
+          run: |
+            mkdir -p "$HOME/.ssh"
+            printf '%s\n' "${{ secrets.GCP_SSH_KEY }}" > "$HOME/.ssh/github_deploy_key"
+            chmod 600 "$HOME/.ssh/github_deploy_key"
+  
+            echo "--- Testing ssh-keyscan ---"
+            ssh-keyscan -T 10 -H "${{ secrets.GCP_VM_HOST }}" >> "$HOME/.ssh/known_hosts"
+  
+            echo "--- Testing SSH auth ---"
+            ssh -i "$HOME/.ssh/github_deploy_key" -o BatchMode=yes -o ConnectTimeout=10 "${{ secrets.GCP_VM_USER }}@${{ secrets.GCP_VM_HOST }}" "echo AUTH_OK"
+  
+            echo "--- Packaging and copying ---"
+            tar --exclude='.git' --exclude='.github' -czf /tmp/project.tar.gz .
+            scp -i "$HOME/.ssh/github_deploy_key" -o BatchMode=yes /tmp/project.tar.gz "${{ secrets.GCP_VM_USER }}@${{ secrets.GCP_VM_HOST }}:/tmp/project.tar.gz"
+            ssh -i "$HOME/.ssh/github_deploy_key" -o BatchMode=yes "${{ secrets.GCP_VM_USER }}@${{ secrets.GCP_VM_HOST }}" "mkdir -p ~/newproject/stage && tar -xzf /tmp/project.tar.gz -C ~/newproject/stage && rm /tmp/project.tar.gz && ls -la ~/newproject/stage"
+            
         - name: Setup SSH key
           run: |
             set -e
