@@ -51,20 +51,17 @@ jobs:
         - name: checkout repo from stage
           uses: actions/checkout@v4
 
-        - name: Debug home and mkdir
-          run: |
-            id
-            pwd
-            env | grep -E 'HOME|USER|PATH' || true
-            ls -ld /home "${HOME:-}" 2>&1 || true
-            /bin/mkdir -p "${HOME:-/tmp}/.ssh" 2>&1 || true
-          
         - name: Setup SSH key
           run: |
-            mkdir -p ~/.ssh
-            echo "${{ secrets.GCP_SSH_KEY }}" > ~/.ssh/github_deploy_key
-            chmod 600 ~/.ssh/github_deploy_key
-            ssh-keyscan -H "${{ secrets.GCP_VM_HOST }}" >> ~/.ssh/known_hosts
+            set -e
+            mkdir -p "$HOME/.ssh"
+            printf '%s\n' "${{ secrets.GCP_SSH_KEY }}" > "$HOME/.ssh/github_deploy_key"
+            chmod 600 "$HOME/.ssh/github_deploy_key"
+            ssh-keyscan -T 10 -H "${{ secrets.GCP_VM_HOST }}" >> "$HOME/.ssh/known_hosts"
+
+            tar --exclude='.git' --exclude='.github' -czf /tmp/project.tar.gz .
+            scp -i "$HOME/.ssh/github_deploy_key" /tmp/project.tar.gz "${{ secrets.GCP_VM_USER }}@${{ secrets.GCP_VM_HOST }}:/tmp/project.tar.gz"
+            ssh -i "$HOME/.ssh/github_deploy_key" "${{ secrets.GCP_VM_USER }}@${{ secrets.GCP_VM_HOST }}" "mkdir -p ~/newproject/stage && tar -xzf /tmp/project.tar.gz -C ~/newproject/stage && rm /tmp/project.tar.gz && ls -la ~/newproject/stage"
 
         - name: Deploy project to ~/newproject/stage
           run: |
