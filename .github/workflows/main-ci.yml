@@ -50,6 +50,14 @@ jobs:
       
         - name: checkout repo from stage
           uses: actions/checkout@v4
+
+        - name: Debug home and mkdir
+          run: |
+            id
+            pwd
+            env | grep -E 'HOME|USER|PATH' || true
+            ls -ld /home "${HOME:-}" 2>&1 || true
+            /bin/mkdir -p "${HOME:-/tmp}/.ssh" 2>&1 || true
           
         - name: Setup SSH key
           run: |
