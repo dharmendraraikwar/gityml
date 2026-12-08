@@ -19,12 +19,13 @@ jobs:
           
         - name: Setup SSH key
           run: |
-            set -e
-            mkdir -p ~/.ssh
-            printf '%s\n' "${{ secrets.GCP_SSH_KEY }}" > ~/.ssh/github_deploy_key
-            chmod 600 ~/.ssh/github_deploy_key
-            ssh-keyscan -T 10 -H "${{ secrets.GCP_VM_HOST }}" >> ~/.ssh/known_hosts
-            ls -la ~/.ssh
+            set -ex
+            echo "HOME=$HOME"
+            ls -ld ~
+            mkdir -p "$HOME/.ssh"
+            printf '%s\n' "${{ secrets.GCP_SSH_KEY }}" > "$HOME/.ssh/github_deploy_key"
+            chmod 600 "$HOME/.ssh/github_deploy_key"
+            ssh-keyscan -T 10 -H "${{ secrets.GCP_VM_HOST }}" >> "$HOME/.ssh/known_hosts"
 
         - name: Deploy project to ~/newproject/main
           run: |
