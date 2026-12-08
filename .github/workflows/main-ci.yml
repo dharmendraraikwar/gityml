@@ -4,9 +4,12 @@ on:
   push :
       branches: 
          - main
+         - stage
 
 jobs:
+  
   deploy-main:
+      if: github.ref == 'refs/heads/main'
       runs-on: ubuntu-latest
 
       steps:
@@ -19,3 +22,19 @@ jobs:
 
         - name: dusra step to main
           run: echo "dusra step chala"
+
+
+  deploy-stage:
+      if: github.ref == 'refs/heads/stage'
+      runs-on: ubuntu-latest
+
+      steps:
+      
+        - name: checkout repo from stage
+          uses: actions/checkout@v4
+          
+        - name: pehla step to main
+          run: echo "pehla step chala stage"
+
+        - name: dusra step to main
+          run: echo "dusra step chala stage"
